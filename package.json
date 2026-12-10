@@ -1,0 +1,45 @@
+{
+  "name": "movie-agent",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "movie-agent": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "node --watch --import tsx src/index.ts",
+    "start": "node --import tsx src/index.ts",
+    "search": "node --import tsx src/search.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.7",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vite": "8.4.2"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^2.0.72",
+    "ai": "^5.0.102",
+    "ink": "^6.5.1",
+    "ink-spinner": "^5.0.0",
+    "lucide-react": "1.89.0",
+    "react": "^19.2.0",
+    "react-dom": "19.2.0",
+    "react-markdown": "10.1.0",
+    "zod": "^4.1.13"
+  },
+  "private": true,
+  "description": "Термінальний кінопомічник з пошуком TMDB",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
