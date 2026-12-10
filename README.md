@@ -1,105 +1,110 @@
 # Movie Agent
 
-Кінопомічник із вебінтерфейсом і термінальним UI на TypeScript. Основа — ручний цикл агента, історія
-діалогу, керування контекстом та Ink UI з `agents-v2`.
-Пошук адаптовано з TMDB-інтеграції `my-movies`.
+A TypeScript movie assistant with a web interface and terminal UI. It builds on
+the manual agent loop, conversation history, context management, and Ink UI from
+`agents-v2`. Movie search is adapted from the TMDB integration in `my-movies`.
 
-## Запуск
+## Getting started
 
-Потрібні Node.js 22.12+ і npm.
+Requires Node.js 22.12+ and npm.
 
 ```sh
 npm ci
 cp .env.example .env
 ```
 
-Якщо `.env` уже налаштовано локально, залиште його. Додайте:
+If your local `.env` is already configured, keep it. Set the following variables:
 
-- `OPENAI_API_KEY` — для діалогу з агентом.
-- `TMDB_READ_ACCESS_TOKEN` **або** `TMDB_API_KEY` — для пошуку фільмів.
-- `OPENAI_MODEL` — необов’язково; початкове значення `gpt-5-mini`, як у `agents-v2`.
+- `OPENAI_API_KEY` — required to chat with the agent.
+- `TMDB_READ_ACCESS_TOKEN` **or** `TMDB_API_KEY` — required for movie search.
+- `OPENAI_MODEL` — optional; defaults to `gpt-5-mini`, as in `agents-v2`.
 
-Ключ TMDB можна отримати в [налаштуваннях API](https://www.themoviedb.org/settings/api).
-Підтримуються [Bearer token і v3 API key](https://developer.themoviedb.org/docs/authentication-application).
-Якщо задано обидва, використовується Bearer token. `.env` не потрапляє в Git.
-Змінні середовища мають пріоритет над `.env` з поточної директорії.
+Get a TMDB key from your [API settings](https://www.themoviedb.org/settings/api).
+Both [Bearer tokens and v3 API keys](https://developer.themoviedb.org/docs/authentication-application)
+are supported. If both are set, the Bearer token takes precedence. `.env` is
+excluded from Git. Existing environment variables take precedence over values
+in the `.env` file in the current directory.
 
-Якщо OpenAI відхиляє ключ або його термін дії завершився, оновіть
-`OPENAI_API_KEY` у локальному `.env`. Прямий пошук нижче працює без нього.
+If OpenAI rejects your key or it has expired, update `OPENAI_API_KEY` in your
+local `.env`. The direct search command below works without it.
 
-## Вебінтерфейс
+## Web interface
 
 ```sh
 npm run web
 ```
 
-Відкрийте **http://localhost:3000**. Головна сторінка — чат. Інтерфейс і відповіді
-агента англійською за замовчуванням; TMDB використовує `en-US`. Світла палітра
-походить із `my-movies`: фон `#fbfbfb`, білі поверхні та синій акцент `#0006f5`.
-Одна команда запускає Node API та Vite.
-Пошук за назвою працює без OpenAI; для вкладки «Кінопомічник» потрібен чинний
-`OPENAI_API_KEY`. Для іншого порту: `PORT=3001 npm run web`.
+Open **http://localhost:3000**. The home page is the chat. The interface and agent
+responses default to English, and TMDB uses `en-US`. The light palette comes from
+`my-movies`: a `#fbfbfb` background, white surfaces, and a `#0006f5` blue accent.
+One command starts both the Node API and Vite.
 
-- **Пошук фільмів:** назва, рік першого релізу, повні сторінки по 20 результатів,
-  постери, рейтинги та опис у діалоговому вікні. Посилання на пошук можна скопіювати з адресного рядка.
-- **Кінопомічник:** потокові відповіді, картки знайдених фільмів, уточнення
-  попереднього запиту, зупинка відповіді й новий діалог.
-- **Збережене:** закладки на картках. Список зберігається в `localStorage`
-  цього браузера. Синхронізації між пристроями немає.
-- Головна показує невелику редакційну добірку: дані отримуються з TMDB за
-  конкретними назвами й кешуються на сервері на 30 хвилин.
+Title search works without OpenAI. The **Chat** tab requires a valid
+`OPENAI_API_KEY`. To use another port, run `PORT=3001 npm run web`.
 
-`MovieCard`, `SearchBar` і `Pagination` адаптовано з компонентів `my-movies`.
-Оновлено стилі, доступність, мобільне компонування та обробку відсутнього постера.
-Redux і старі React Router залежності не потрібні.
+- **Search movies:** search by title and original release year, with full pages
+  of 20 results, posters, ratings, and a movie details dialog. Copy the search URL
+  from the address bar to share it.
+- **Chat:** streaming responses, cards for matching movies, follow-up questions,
+  response cancellation, and a new chat action.
+- **Saved:** bookmark movies from their cards. The list is stored in this
+  browser's `localStorage` and does not sync across devices.
+- The search view includes a small editorial selection. Its data is fetched
+  from TMDB using specific titles and cached on the server for 30 minutes.
 
-Ключі читає тільки сервер. Браузер звертається до `/api/search`, `/api/featured`
-та `/api/chat`; клієнтська збірка не містить ключів. Історія діалогу зберігається
-в пам’яті сервера, ідентифікується випадковим ID і видаляється після двох годин
-бездіяльності. Для однієї сесії дозволено один активний запит.
-Сервер слухає лише `127.0.0.1`; це локальний застосунок без авторизації для публічного хостингу.
+`MovieCard`, `SearchBar`, and `Pagination` are adapted from `my-movies` components,
+with updated styles, accessibility, mobile layouts, and missing-poster handling.
+Redux and the old React Router dependencies are not needed.
+
+Only the server reads API keys. The browser calls `/api/search`, `/api/featured`,
+and `/api/chat`; keys are not included in the client build. Conversation history
+is stored in server memory, identified by a random ID, and expires after two
+hours of inactivity. Each session allows one active request at a time.
+The server listens only on `127.0.0.1`. This is a local application and does not
+include authentication for public hosting.
 
 ```sh
-# Розробка: Vite оновлює UI, Node перезапускається при змінах у src/
+# Development: Vite updates the UI; Node restarts when files in src/ change
 npm run dev:web
 
-# Перевірка повної збірки та локальний запуск зібраної версії
+# Build everything and run the compiled application locally
 npm run build
 npm run web:prod
 ```
 
-## Термінальний інтерфейс
+## Terminal interface
 
 ```sh
-# Пошук напряму, без OpenAI: назва та необов’язковий рік
+# Search directly without OpenAI: title and optional release year
 npm run search -- "Inception" 2010
 
-# Діалог із агентом у терміналі
+# Chat with the agent in the terminal
 npm start
 
-# Перезапуск після змін
+# Restart automatically after changes
 npm run dev
 ```
 
-Приклади для діалогу:
+Example conversation:
 
 ```text
-Знайди фільм Inception 2010 року
-Знайди фільми з назвою Dune
-Покажи ще результати
-А тепер лише 2021 року
+Find Inception from 2010
+Find movies called Dune
+Show more results
+Now only films from 2021
 exit
 ```
 
-## Поточні можливості
+## Current capabilities
 
-`searchMovies` шукає **за назвою**, включно з оригінальними, перекладеними та
-альтернативними назвами. Параметри: `query`, необов’язковий `year`, `page`
-(1–500), `language` (типово `en-US`), `limit` (1–10, типово 5).
-Назва обрізається по краях; порожній рядок не допускається.
+`searchMovies` searches **by title**, including original, translated, and
+alternative titles. Parameters: `query`, optional `year`, `page` (1–500),
+`language` (defaults to `en-US`), and `limit` (1–10, defaults to 5).
+Leading and trailing whitespace is removed from the title; empty queries are
+not allowed.
 
-Інструмент викликає [`GET /3/search/movie`](https://developer.themoviedb.org/reference/search-movie),
-вимикає adult-результати й повертає JSON:
+The tool calls [`GET /3/search/movie`](https://developer.themoviedb.org/reference/search-movie),
+excludes adult results, and returns JSON:
 
 ```json
 {
@@ -112,13 +117,13 @@ exit
   "movies": [
     {
       "id": 27205,
-      "title": "Початок",
+      "title": "Inception",
       "originalTitle": "Inception",
       "releaseDate": "2010-07-15",
       "year": 2010,
       "rating": 8.4,
       "voteCount": 100,
-      "overview": "Приклад опису",
+      "overview": "Example synopsis",
       "url": "https://www.themoviedb.org/movie/27205",
       "posterUrl": null,
       "backdropUrl": null
@@ -127,64 +132,66 @@ exit
 }
 ```
 
-Приклад умовний; рейтинги та кількість результатів змінюються.
-`totalResults` і `totalPages` стосуються всього запиту, `returnedResults` —
-лише повернутих фільмів поточної сторінки після застосування `limit`.
-Пагінація відповідає сторінкам TMDB: `limit` скорочує поточну сторінку,
-а не змінює розмір сторінки в API.
+This example is illustrative; ratings and result counts change over time.
+`totalResults` and `totalPages` refer to the full query. `returnedResults` counts
+only the movies returned from the current page after applying `limit`.
+Pagination follows TMDB pages: `limit` trims the current page rather than
+changing the API's page size.
 
-Порожній результат — це `ok: true` з `movies: []`.
-Помилка — `ok: false` з `error.code` і зрозумілим повідомленням.
-Обробляються відсутній/неправильний ключ, HTTP 429, інші HTTP-помилки,
-неправильні дані, мережева помилка й тайм-аут 10 секунд.
-Неправильні параметри відхиляються до мережевого запиту.
-Прямий CLI повертає ненульовий код завершення при помилці.
+An empty result is `ok: true` with `movies: []`. A failure is `ok: false` with
+`error.code` and a readable message. The client handles missing or invalid keys,
+HTTP 429, other HTTP errors, invalid response data, network failures, and a
+10-second timeout. Invalid parameters are rejected before making a network
+request. The direct CLI exits with a nonzero status on failure.
 
-Агент зберігає історію лише на час процесу та виконує максимум 8 кроків
-за один запит. Доступ до файлової системи, shell, виконання коду й загального
-вебпошуку з вихідного агента прибрано. Для читання TMDB підтвердження не потрібне.
-Зовнішній трейсинг Laminar не підключено.
+The agent keeps conversation history only for the lifetime of the process and
+runs at most eight steps per request. Filesystem access, shell commands, code
+execution, and general web search from the original agent have been removed.
+Read-only TMDB requests do not require approval. External Laminar tracing is
+not connected.
 
-Підбір за жанром, сюжетом чи настроєм, тривалість і стримінгові платформи
-ще не реалізовано. Наступний інструмент — `getMovieDetails`
-або `discoverMovies`.
+Discovery by genre, plot, or mood, runtime information, and streaming
+availability are not implemented yet. The next tool could be `getMovieDetails`
+or `discoverMovies`.
 
-## Структура та походження коду
+## Project structure and code origins
 
 ```text
 src/
   agent/
-    run.ts                  # цикл агента з agents-v2, адаптований для пошуку
-    executeTool.ts          # валідація та ручне виконання інструмента
-    tools/searchMovies.ts   # опис інструмента та Zod-схема параметрів
-    system/prompt.ts        # поведінка кінопомічника
-    context/                # керування контекстом з agents-v2
+    run.ts                  # Agent loop from agents-v2, adapted for movie search
+    executeTool.ts          # Validation and manual tool execution
+    tools/searchMovies.ts   # Tool definition and Zod input schema
+    system/prompt.ts        # Movie assistant behavior
+    context/                # Context management from agents-v2
   movies/
-    tmdb.ts                 # TMDB-клієнт на native fetch
-    types.ts                # типи пошуку, адаптовані з my-movies
-  ui/                       # Ink UI з agents-v2
-  search.ts                 # прямий CLI без LLM
-  config.ts                 # завантаження локального .env
-  server/                   # HTTP API, сесії діалогу та статична збірка
+    tmdb.ts                 # TMDB client using native fetch
+    types.ts                # Search types adapted from my-movies
+  ui/                       # Ink UI from agents-v2
+  search.ts                 # Direct CLI without an LLM
+  config.ts                 # Local .env loading
+  server/                   # HTTP API, chat sessions, and static build serving
 web/
   src/components/           # MovieCard, SearchBar, Pagination, MovieDialog, Chat
-  src/App.tsx               # пошук, добірка та збережене
-  src/styles.css            # адаптивний інтерфейс
-vite.config.ts              # конфігурація клієнтської збірки
-tests/                      # HTTP-контракт і цикл агента з тестовим провайдером
+  src/App.tsx               # Search, editorial selection, and saved movies
+  src/styles.css            # Responsive interface
+vite.config.ts              # Client build configuration
+tests/                      # HTTP contracts and agent loop with a test provider
 ```
 
-З `my-movies/src/app/services/searchService.ts` та `src/app/api.ts` використано
-маршрут, параметри запиту й пагінацію. Типи з `src/app/models.ts` і
-`src/utils/models.ts` звужено до реальних полів пошукового результату:
-детальний `Movie` старого застосунку містив поля, яких `/search/movie` не повертає.
-Redux, браузерні компоненти та зашиті в код ключі не переносились.
+The endpoint, request parameters, and pagination come from
+`my-movies/src/app/services/searchService.ts` and `src/app/api.ts`. Types from
+`src/app/models.ts` and `src/utils/models.ts` have been narrowed to the actual
+search response fields: the old application's detailed `Movie` type included
+fields that `/search/movie` does not return. Redux, the old routing setup, and
+hardcoded API keys were not carried over.
 
-Визначення інструмента не містить `execute`: ручний цикл сам викликає диспетчер,
-щоб AI SDK не виконав запит повторно. Результати серіалізуються як JSON.
-Історія зберігає повідомлення виклику інструмента разом з його результатом.
+The tool definition has no `execute` function: the manual loop calls the
+dispatcher itself so the AI SDK does not execute the request twice. Results are
+serialized as JSON. Conversation history keeps tool-call messages paired with
+their results.
 
-## Перевірки
+## Checks
 
 ```sh
 npm run typecheck
@@ -192,19 +199,20 @@ npm test
 npm run build
 ```
 
-Тести не використовують справжніх ключів і не звертаються до мережі.
-Перевіряються запит TMDB, параметри, постери, пагінація, авторизація, результати та помилки,
-повний цикл інструмента, збереження історії й ліміт кроків. HTTP-тести додатково
-перевіряють серверний пошук, кеш добірки, потік діалогу, сесії, валідацію запитів
-і недоступність приватних файлів через статичний сервер.
+Tests do not use real API keys or call external services. They cover TMDB
+requests, parameters, posters, pagination, authentication, results, errors, the
+full tool-calling loop, conversation history, and the step limit. HTTP tests also
+cover server-side search, selection caching, chat streaming, sessions, request
+validation, and private files being inaccessible through the static server.
 
-Після збірки: `node dist/cli.js` або `node dist/search.js "Inception" 2010`.
-Запускайте з директорії проєкту, щоб підхопився локальний `.env`.
+After building, run `node dist/cli.js` or
+`node dist/search.js "Inception" 2010`. Run commands from the project directory
+so the local `.env` is loaded.
 
-## Джерело даних
+## Data source
 
-Дані: [The Movie Database (TMDB)](https://www.themoviedb.org).
+Data: [The Movie Database (TMDB)](https://www.themoviedb.org).
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-Умови використання та атрибуції: [TMDB FAQ](https://developer.themoviedb.org/docs/faq).
+Usage and attribution terms: [TMDB FAQ](https://developer.themoviedb.org/docs/faq).
