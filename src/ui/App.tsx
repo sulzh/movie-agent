@@ -41,7 +41,7 @@ export function App() {
 
       try {
         if (!process.env.OPENAI_API_KEY?.trim()) {
-          throw new Error("Додайте OPENAI_API_KEY у .env для діалогу з агентом.");
+          throw new Error("Add OPENAI_API_KEY to .env to chat with your assistant.");
         }
         const newHistory = await runAgent(userInput, conversationHistory, {
           onToken: (token) => {
@@ -105,10 +105,10 @@ export function App() {
         <Text bold color="magenta">
           🎬 Movie Agent
         </Text>
-        <Text dimColor> (exit — вихід)</Text>
+        <Text dimColor> (type exit to quit)</Text>
       </Box>
 
-      <Text dimColor>Пошук за назвою • Дані: TMDB • Наприклад: Знайди Inception 2010</Text>
+      <Text dimColor>Search by title • Data: TMDB • Try: Find Inception 2010</Text>
       <Text dimColor>This product uses the TMDB API but is not endorsed or certified by TMDB.</Text>
 
       <Box flexDirection="column" marginBottom={1}>

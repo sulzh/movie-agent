@@ -39,7 +39,7 @@ export async function searchTMDB(params: SearchMoviesParams): Promise<MovieSearc
   const token = process.env.TMDB_READ_ACCESS_TOKEN?.trim();
   const apiKey = process.env.TMDB_API_KEY?.trim();
   if (!token && !apiKey) {
-    return failure("CONFIGURATION", "Додайте TMDB_READ_ACCESS_TOKEN або TMDB_API_KEY у .env.");
+    return failure("CONFIGURATION", "Add TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY to .env.");
   }
 
   const url = new URL("search/movie", TMDB_URL);
@@ -63,23 +63,23 @@ export async function searchTMDB(params: SearchMoviesParams): Promise<MovieSearc
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (response.status === 401 || response.status === 403) {
-      return failure("AUTHENTICATION", "TMDB відхилив ключ доступу. Перевірте .env.");
+      return failure("AUTHENTICATION", "TMDB rejected the access key. Check .env.");
     }
     if (response.status === 429) {
-      return failure("RATE_LIMIT", "Ліміт запитів TMDB вичерпано. Спробуйте пізніше.");
+      return failure("RATE_LIMIT", "TMDB rate limit reached. Please try again later.");
     }
     if (!response.ok) {
-      return failure("UPSTREAM", `TMDB повернув помилку HTTP ${response.status}.`);
+      return failure("UPSTREAM", `TMDB returned HTTP ${response.status}.`);
     }
 
     let data: MoviesResponse;
     try {
       const parsed = responseSchema.safeParse(await response.json());
-      if (!parsed.success) return failure("INVALID_RESPONSE", "TMDB повернув неочікувані дані.");
+      if (!parsed.success) return failure("INVALID_RESPONSE", "TMDB returned unexpected data.");
       data = parsed.data;
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
-      return failure("INVALID_RESPONSE", "TMDB повернув некоректний JSON.");
+      return failure("INVALID_RESPONSE", "TMDB returned invalid JSON.");
     }
 
     const movies = data.results.slice(0, params.limit).map((movie) => ({
@@ -109,9 +109,9 @@ export async function searchTMDB(params: SearchMoviesParams): Promise<MovieSearc
     };
   } catch (error) {
     if (error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)) {
-      return failure("TIMEOUT", "TMDB не відповів за 10 секунд. Спробуйте ще раз.");
+      return failure("TIMEOUT", "TMDB did not respond within 10 seconds. Please try again.");
     }
     // Never return the raw error: its URL may contain an API key.
-    return failure("NETWORK", "Не вдалося з’єднатися з TMDB. Перевірте мережу.");
+    return failure("NETWORK", "Could not connect to TMDB. Check your connection.");
   }
 }

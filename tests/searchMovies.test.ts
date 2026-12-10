@@ -39,7 +39,7 @@ test("search sends an encoded title, year and page; returns normalized JSON", as
     assert.equal(url.searchParams.get("year"), "2010");
     assert.equal(url.searchParams.get("primary_release_year"), "2010");
     assert.equal(url.searchParams.get("page"), "2");
-    assert.equal(url.searchParams.get("language"), "uk-UA");
+    assert.equal(url.searchParams.get("language"), "en-US");
     assert.equal(url.searchParams.get("include_adult"), "false");
     assert.equal(url.searchParams.get("api_key"), "test-secret-key");
     assert.ok(init?.signal instanceof AbortSignal);
@@ -68,7 +68,7 @@ test("Bearer token takes precedence and defaults reach TMDB", async () => {
     assert.equal(url.searchParams.has("api_key"), false);
     assert.equal(url.searchParams.has("year"), false);
     assert.equal(url.searchParams.get("page"), "1");
-    assert.equal(url.searchParams.get("language"), "uk-UA");
+    assert.equal(url.searchParams.get("language"), "en-US");
     assert.equal(new Headers(init?.headers).get("Authorization"), "Bearer test-token");
     return Response.json(payload);
   });

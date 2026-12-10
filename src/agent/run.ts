@@ -69,12 +69,12 @@ export async function runAgent(
       if (chunk.type === "error") {
         if (APICallError.isInstance(chunk.error)) {
           if (chunk.error.statusCode === 401 || chunk.error.statusCode === 403) {
-            throw new Error("OpenAI відхилив ключ доступу. Оновіть OPENAI_API_KEY у локальному .env.");
+            throw new Error("OpenAI rejected the access key. Update OPENAI_API_KEY in your local .env.");
           }
           if (chunk.error.statusCode === 429) {
-            throw new Error("OpenAI обмежив запити. Перевірте квоту або спробуйте пізніше.");
+            throw new Error("OpenAI rate limit reached. Check your quota or try again later.");
           }
-          throw new Error(`Помилка OpenAI API (HTTP ${chunk.error.statusCode ?? "невідомо"}). Спробуйте ще раз.`);
+          throw new Error(`OpenAI API error (HTTP ${chunk.error.statusCode ?? "unknown"}). Please try again.`);
         }
         throw chunk.error;
       }
@@ -96,7 +96,7 @@ export async function runAgent(
     reportTokenUsage();
     const finishReason = await result.finishReason;
     if (finishReason !== "tool-calls" || toolCalls.length === 0) {
-      if (!fullResponse) throw new Error("Модель не повернула відповіді. Спробуйте ще раз.");
+      if (!fullResponse) throw new Error("The model returned no response. Please try again.");
       callbacks.onComplete(fullResponse);
       return messages.filter((message) => message.role !== "system");
     }
@@ -116,7 +116,7 @@ export async function runAgent(
     }
     reportTokenUsage();
   }
-  const notice = "Досягнуто ліміту кроків пошуку. Уточніть назву або рік фільму.";
+  const notice = "Search step limit reached. Please refine the movie title or year.";
   callbacks.onToken(notice);
   fullResponse += notice;
   messages.push({ role: "assistant", content: notice });

@@ -77,7 +77,9 @@ export function createMovieApp(options: AppOptions = {}) {
 			if (!res.headersSent)
 				json(res, 500, {
 					ok: false,
-					error: { message: "Не вдалося обробити запит. Спробуйте ще раз." },
+					error: {
+						message: "Could not process the request. Please try again.",
+					},
 				});
 			else res.end();
 		});

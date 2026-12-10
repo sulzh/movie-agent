@@ -26,16 +26,16 @@ interface Props {
 	onSearch: () => void;
 }
 const prompts = [
-	"Знайди Dune 2021 року",
-	"Шукаю фільм Perfect Days",
-	"Покажи фільми з назвою Batman",
+	"Find Dune from 2021",
+	"I'm looking for Perfect Days",
+	"Find movies called Batman",
 ];
 
 export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
 	const [draft, setDraft] = useState("");
 	const [busy, setBusy] = useState(false);
-	const [status, setStatus] = useState("Думаю…");
+	const [status, setStatus] = useState("Thinking…");
 	const sessionId = useRef<string | undefined>(undefined);
 	const controller = useRef<AbortController | null>(null);
 	const generation = useRef(0);
@@ -61,7 +61,7 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 		]);
 		setDraft("");
 		setBusy(true);
-		setStatus("Думаю…");
+		setStatus("Thinking…");
 		const abort = new AbortController();
 		controller.current = abort;
 		try {
@@ -102,10 +102,10 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 		} catch (error) {
 			if (turn !== generation.current) return;
 			const message = abort.signal.aborted
-				? "Відповідь зупинено."
+				? "Response stopped."
 				: error instanceof Error
 					? error.message
-					: "Не вдалося отримати відповідь.";
+					: "Could not get a response.";
 			setMessages((previous) =>
 				previous.map((item) =>
 					item.id === id ? { ...item, error: message } : item,
@@ -133,13 +133,13 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 		<section className="chat-page" aria-labelledby="chat-heading">
 			<div className="chat-page__heading">
 				<div>
-					<span className="eyebrow">ЗНАЙДЕМО РАЗОМ</span>
-					<h1 id="chat-heading">Поговорімо про кіно.</h1>
-					<p>Назвіть фільм, уточніть рік — решту залиште помічнику.</p>
+					<span className="eyebrow">LET'S FIND YOUR NEXT FILM</span>
+					<h1 id="chat-heading">Let's talk movies.</h1>
+					<p>Name a film, narrow down the year, and let your assistant help.</p>
 				</div>
 				<button className="button button--secondary" onClick={reset}>
 					<Plus size={17} />
-					Новий діалог
+					New chat
 				</button>
 			</div>
 			<div className="chat-panel">
@@ -148,14 +148,14 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 						<Sparkles size={20} />
 					</span>
 					<div>
-						<strong>Кінопомічник</strong>
-						<span>Знаходить фільми. Пам’ятає розмову.</span>
+						<strong>Movie assistant</strong>
+						<span>Finds films. Remembers the conversation.</span>
 					</div>
 				</div>
 				<div
 					className="chat-messages"
 					role="log"
-					aria-label="Діалог із кінопомічником"
+					aria-label="Conversation with your movie assistant"
 					aria-live="polite"
 					aria-relevant="additions"
 				>
@@ -164,11 +164,11 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 							<span className="chat-welcome__icon">
 								<Clapperboard size={34} strokeWidth={1.4} />
 							</span>
-							<h2>Що сьогодні дивимося?</h2>
+							<h2>What's on tonight?</h2>
 							<p>
-								Допоможу знайти саме той фільм.
+								I can help you find the right film.
 								<br />
-								Почнімо з назви, яку ви пам’ятаєте.
+								Let's start with a title you remember.
 							</p>
 							<div className="chat-prompts">
 								{prompts.map((prompt) => (
@@ -236,7 +236,7 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 								{message.error && (
 									<div className="chat-error" role="alert">
 										<p>{message.error}</p>
-										<button onClick={onSearch}>Перейти до пошуку</button>
+										<button onClick={onSearch}>Search by title</button>
 									</div>
 								)}
 							</div>
@@ -252,13 +252,13 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 					}}
 				>
 					<label className="sr-only" htmlFor="chat-input">
-						Повідомлення кінопомічнику
+						Message your movie assistant
 					</label>
 					<textarea
 						id="chat-input"
 						value={draft}
 						onChange={(event) => setDraft(event.target.value)}
-						placeholder="Наприклад: знайди Inception 2010 року…"
+						placeholder="Try: find Inception from 2010…"
 						maxLength={2000}
 						rows={1}
 						disabled={busy}
@@ -277,7 +277,7 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 						<button
 							className="chat-composer__send"
 							type="button"
-							aria-label="Зупинити відповідь"
+							aria-label="Stop response"
 							onClick={() => controller.current?.abort()}
 						>
 							<CircleStop size={20} />
@@ -287,14 +287,14 @@ export function Chat({ savedIds, onToggle, onOpen, onSearch }: Props) {
 							className="chat-composer__send"
 							type="submit"
 							disabled={!draft.trim()}
-							aria-label="Надіслати повідомлення"
+							aria-label="Send message"
 						>
 							<Send size={19} />
 						</button>
 					)}
 				</form>
 				<p className="chat-disclaimer">
-					Помічник може помилятися. Перевіряйте інформацію про фільм у TMDB.
+					Your assistant can make mistakes. Check movie details on TMDB.
 				</p>
 			</div>
 		</section>

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { createMovieApp, type AppOptions } from "../src/server/app.ts";
-import type { MovieSearchSuccess } from "../src/movies/types.ts";
+import type { MovieSearchError, MovieSearchSuccess } from "../src/movies/types.ts";
 
 const fixture: MovieSearchSuccess = {
   ok: true, query: "Inception", page: 1, totalPages: 2, totalResults: 21, returnedResults: 1,
@@ -31,7 +31,7 @@ test("web search validates parameters and requests a complete TMDB page", async 
   let requests = 0;
   await withServer({ search: async (params) => {
     requests++;
-    assert.deepEqual(params, { query: "Початок", year: 2010, page: 2, language: "uk-UA", limit: 20 });
+    assert.deepEqual(params, { query: "Початок", year: 2010, page: 2, language: "en-US", limit: 20 });
     return { ...fixture, page: 2 };
   } }, async (base) => {
     const invalid = await fetch(`${base}/api/search?query=%20&page=0`);
@@ -39,7 +39,7 @@ test("web search validates parameters and requests a complete TMDB page", async 
     assert.equal(requests, 0);
     const valid = await fetch(`${base}/api/search?${new URLSearchParams({ query: "Початок", year: "2010", page: "2" })}`);
     assert.equal(valid.status, 200);
-    assert.equal((await valid.json()).page, 2);
+    assert.equal((await valid.json() as MovieSearchSuccess).page, 2);
     assert.equal(requests, 1);
   });
 });
@@ -48,7 +48,7 @@ test("TMDB failures remain failures over HTTP", async () => {
   await withServer({ search: async () => ({ ok: false, error: { code: "RATE_LIMIT", message: "Спробуйте пізніше." } }) }, async (base) => {
     const response = await fetch(`${base}/api/search?query=Inception`);
     assert.equal(response.status, 429);
-    assert.equal((await response.json()).error.code, "RATE_LIMIT");
+    assert.equal((await response.json() as MovieSearchError).error.code, "RATE_LIMIT");
   });
 });
 
@@ -59,7 +59,7 @@ test("featured movies are resolved through TMDB and cached without inventing res
     return { ...fixture, movies: [{ ...fixture.movies[0]!, id: year!, originalTitle: query, year: year! }] };
   } }, async (base) => {
     const first = await fetch(`${base}/api/featured`);
-    const data = await first.json();
+    const data = await first.json() as MovieSearchSuccess;
     assert.equal(data.ok, true);
     assert.ok(data.movies.length > 0);
     assert.equal(requests, 6);
@@ -100,6 +100,32 @@ test("chat failures do not expose credentials or internal provider details", asy
     assert.ok(text.includes('"type":"error"'));
     assert.ok(!text.includes("secret-key"));
     assert.ok(!text.includes('"type":"done"'));
+  });
+});
+
+test("an active chat blocks duplicate turns and aborts when its client stops reading", async () => {
+  let markAborted!: () => void;
+  const aborted = new Promise<void>((resolve) => { markAborted = resolve; });
+  await withServer({ run: async (_message, history, _callbacks, _model, signal) => {
+    await new Promise<void>((resolve) => {
+      signal!.addEventListener("abort", () => { markAborted(); resolve(); }, { once: true });
+    });
+    return history;
+  } }, async (base) => {
+    const first = await fetch(`${base}/api/chat`, post({ message: "Знайди фільм" }));
+    const reader = first.body!.getReader();
+    const chunk = await reader.read();
+    const session = JSON.parse(new TextDecoder().decode(chunk.value).trim());
+    const duplicate = await fetch(`${base}/api/chat`, post({ message: "Ще один", sessionId: session.sessionId }));
+    assert.equal(duplicate.status, 409);
+    await duplicate.text();
+    await reader.cancel();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([aborted, new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("Client cancellation did not reach the model")), 2000);
+      })]);
+    } finally { clearTimeout(timer); }
   });
 });
 

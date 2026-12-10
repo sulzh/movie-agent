@@ -3,7 +3,7 @@ import { executeTool } from "./agent/executeTool.ts";
 
 const [query, year] = process.argv.slice(2);
 if (!query) {
-  console.error('Використання: npm run search -- "Inception" [2010]');
+  console.error('Usage: npm run search -- "Inception" [2010]');
   process.exitCode = 1;
 } else {
   const output = await executeTool("searchMovies", {

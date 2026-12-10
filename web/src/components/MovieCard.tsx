@@ -25,23 +25,23 @@ export const MovieCard = memo(function MovieCard({
 				<button
 					className="movie-card__poster-button"
 					onClick={() => onOpen(movie)}
-					aria-label={`Про фільм «${movie.title}»`}
+					aria-label={`About ${movie.title}`}
 				>
 					{movie.posterUrl && !imageFailed ? (
 						<img
 							className="movie-card__poster"
 							src={movie.posterUrl}
-							alt={`Постер «${movie.title}»`}
+							alt={`${movie.title} poster`}
 							loading="lazy"
 							onError={() => setImageFailed(true)}
 						/>
 					) : (
 						<span className="poster-fallback">
 							<Film size={36} strokeWidth={1} />
-							<span>Постер відсутній</span>
+							<span>No poster available</span>
 						</span>
 					)}
-					{!compact && <span className="movie-card__more">Про фільм</span>}
+					{!compact && <span className="movie-card__more">About the film</span>}
 				</button>
 				{!compact && (
 					<span className="rating">
@@ -53,7 +53,7 @@ export const MovieCard = memo(function MovieCard({
 					<button
 						className={`save-button${saved ? " is-saved" : ""}`}
 						onClick={() => onToggle(movie)}
-						aria-label={`${saved ? "Прибрати зі збереженого" : "Зберегти"}: ${movie.title}`}
+						aria-label={`${saved ? "Remove from saved" : "Save"}: ${movie.title}`}
 						aria-pressed={saved}
 					>
 						<Bookmark size={18} fill={saved ? "currentColor" : "none"} />
@@ -65,7 +65,7 @@ export const MovieCard = memo(function MovieCard({
 					{movie.title}
 				</button>
 				<p className="movie-card__meta">
-					{movie.year ?? "Рік невідомий"}
+					{movie.year ?? "Year unknown"}
 					{compact && movie.voteCount > 0 && (
 						<>
 							<span>·</span>

@@ -12,8 +12,8 @@ export async function fetchMovies(
 	const result = (await response.json()) as MovieSearchResult;
 	if (!response.ok || !result.ok) {
 		if (!result.ok && result.error.code === "RATE_LIMIT")
-			throw new Error("Забагато запитів. Спробуйте ще раз трохи пізніше.");
-		throw new Error("Не вдалося завантажити фільми. Спробуйте ще раз.");
+			throw new Error("Too many requests. Please try again in a moment.");
+		throw new Error("Could not load movies. Please try again.");
 	}
 	return result;
 }
@@ -32,10 +32,11 @@ export async function* streamChat(
 	if (!response.ok) {
 		const data = await response.json();
 		throw new Error(
-			data.error?.message ?? "Помічник зараз недоступний. Спробуйте пізніше.",
+			data.error?.message ??
+				"Your assistant is unavailable. Please try again later.",
 		);
 	}
-	if (!response.body) throw new Error("Не вдалося відкрити діалог.");
+	if (!response.body) throw new Error("Could not open the conversation.");
 	const reader = response.body.getReader();
 	const decoder = new TextDecoder();
 	let buffer = "";
@@ -61,7 +62,7 @@ export async function* streamChat(
 		}
 		if (!completed)
 			throw new Error(
-				"З’єднання перервано. Спробуйте надіслати повідомлення ще раз.",
+				"The connection was interrupted. Please send your message again.",
 			);
 	} finally {
 		await reader.cancel().catch(() => {});

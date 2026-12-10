@@ -105,7 +105,7 @@ test("agent stops a repeated tool-call loop after eight requests", async () => {
   await runAgent("Знайди Inception", [], events, model);
   assert.equal(fetchMock.mock.callCount(), 8);
   assert.equal(model.doStreamCalls.length, 8);
-  assert.ok(complete.mock.calls[0]?.arguments[0].includes("ліміту кроків"));
+  assert.ok(complete.mock.calls[0]?.arguments[0].includes("step limit"));
 });
 
 test("OpenAI authentication failures give a safe actionable message", async () => {

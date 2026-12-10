@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const production = process.argv.includes("--production");
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
-	throw new Error("PORT має бути від 1 до 65535.");
+	throw new Error("PORT must be between 1 and 65535.");
 const vite = production
 	? undefined
 	: await (await import("vite")).createServer({
@@ -24,8 +24,8 @@ const server = createServer(
 server.on("error", (error: NodeJS.ErrnoException) => {
 	console.error(
 		error.code === "EADDRINUSE"
-			? `Порт ${port} зайнятий. Задайте інший: PORT=3001 npm run web`
-			: "Не вдалося запустити вебсервер.",
+			? `Port ${port} is in use. Try another: PORT=3001 npm run web`
+			: "Could not start the web server.",
 	);
 	void vite?.close();
 	process.exitCode = 1;

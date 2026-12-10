@@ -80,7 +80,7 @@ export function createApiHandler(options: ApiOptions = {}) {
 						query,
 						year,
 						page: 1,
-						language: "uk-UA",
+						language: "en-US",
 						limit: 5,
 					}),
 				),
@@ -147,7 +147,7 @@ export function createApiHandler(options: ApiOptions = {}) {
 			}
 		}
 		if (!allowedOrigin) {
-			error(res, 403, "Запит з іншого сайту заборонено.");
+			error(res, 403, "Requests from another site are not allowed.");
 			return true;
 		}
 		if (url.pathname === "/api/health" && req.method === "GET") {
@@ -167,7 +167,7 @@ export function createApiHandler(options: ApiOptions = {}) {
 				...(params.has("page") ? { page: Number(params.get("page")) } : {}),
 			});
 			if (!parsed.success) {
-				error(res, 400, "Перевірте назву, рік і номер сторінки.");
+				error(res, 400, "Check the movie title, year and page number.");
 				return true;
 			}
 			// The web grid shows a complete TMDB page; the agent keeps its small default.
@@ -176,16 +176,16 @@ export function createApiHandler(options: ApiOptions = {}) {
 			return true;
 		}
 		if (url.pathname !== "/api/chat" || req.method !== "POST") {
-			error(res, 404, "Сторінку API не знайдено.");
+			error(res, 404, "API endpoint not found.");
 			return true;
 		}
 		if (!req.headers["content-type"]?.startsWith("application/json")) {
-			error(res, 415, "Потрібен запит у форматі JSON.");
+			error(res, 415, "A JSON request is required.");
 			return true;
 		}
 		if (Number(req.headers["content-length"]) > 16_384) {
 			req.resume();
-			error(res, 413, "Завеликий запит.");
+			error(res, 413, "The request is too large.");
 			return true;
 		}
 		let body: unknown;
@@ -197,20 +197,20 @@ export function createApiHandler(options: ApiOptions = {}) {
 				cause instanceof Error && cause.message === "BODY_TOO_LARGE"
 					? 413
 					: 400,
-				"Некоректний або завеликий запит.",
+				"The request is invalid or too large.",
 			);
 			return true;
 		}
 		const parsed = chatSchema.safeParse(body);
 		if (!parsed.success) {
-			error(res, 400, "Напишіть повідомлення до 2000 символів.");
+			error(res, 400, "Enter a message of up to 2000 characters.");
 			return true;
 		}
 		if (!options.run && !process.env.OPENAI_API_KEY?.trim()) {
 			error(
 				res,
 				503,
-				"Кінопомічник поки недоступний. Скористайтеся пошуком за назвою.",
+				"Your movie assistant is unavailable. You can still search by title.",
 			);
 			return true;
 		}
@@ -224,7 +224,7 @@ export function createApiHandler(options: ApiOptions = {}) {
 				: randomUUID();
 		let session = sessions.get(sessionId);
 		if (session?.busy) {
-			error(res, 409, "Дочекайтеся попередньої відповіді.");
+			error(res, 409, "Please wait for the previous response.");
 			return true;
 		}
 		if (!session) {
@@ -232,7 +232,7 @@ export function createApiHandler(options: ApiOptions = {}) {
 				const oldest = [...sessions].find(([, item]) => !item.busy);
 				if (oldest) sessions.delete(oldest[0]);
 				else {
-					error(res, 503, "Помічник зараз зайнятий. Спробуйте пізніше.");
+					error(res, 503, "Your assistant is busy. Please try again later.");
 					return true;
 				}
 			}
@@ -262,7 +262,7 @@ export function createApiHandler(options: ApiOptions = {}) {
 				{
 					onToken: (token) => send({ type: "token", token }),
 					onToolCallStart: () =>
-						send({ type: "status", message: "Шукаю фільми…" }),
+						send({ type: "status", message: "Searching for movies…" }),
 					onToolCallEnd: (_name, output) => {
 						const result = JSON.parse(output) as MovieSearchResult;
 						if (result.ok) send({ type: "movies", movies: result.movies });
@@ -278,7 +278,7 @@ export function createApiHandler(options: ApiOptions = {}) {
 				send({
 					type: "error",
 					message:
-						"Не вдалося отримати відповідь помічника. Спробуйте пізніше або скористайтеся пошуком за назвою.",
+						"Could not get a response from your assistant. Please try again later or search by title.",
 				});
 		} finally {
 			session.busy = false;

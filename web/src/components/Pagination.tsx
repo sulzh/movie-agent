@@ -16,11 +16,11 @@ export function Pagination({
 		.filter((value) => value > 0 && value <= last)
 		.sort((a, b) => a - b);
 	return (
-		<nav className="pagination" aria-label="Сторінки результатів">
+		<nav className="pagination" aria-label="Search result pages">
 			<button
 				onClick={() => onChange(page - 1)}
 				disabled={page <= 1}
-				aria-label="Попередня сторінка"
+				aria-label="Previous page"
 			>
 				<ChevronLeft size={18} />
 			</button>
@@ -32,7 +32,7 @@ export function Pagination({
 					<button
 						onClick={() => onChange(value)}
 						className={page === value ? "is-current" : ""}
-						aria-label={`Сторінка ${value}`}
+						aria-label={`Page ${value}`}
 						aria-current={page === value ? "page" : undefined}
 					>
 						{value}
@@ -42,7 +42,7 @@ export function Pagination({
 			<button
 				onClick={() => onChange(page + 1)}
 				disabled={page >= last}
-				aria-label="Наступна сторінка"
+				aria-label="Next page"
 			>
 				<ChevronRight size={18} />
 			</button>

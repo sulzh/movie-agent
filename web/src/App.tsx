@@ -23,7 +23,7 @@ interface SearchParams {
 }
 const quickSearches = ["Dune", "Inception", "Interstellar", "Perfect Days"];
 const savedKey = "movie-agent.saved.v1";
-const number = new Intl.NumberFormat("uk-UA");
+const number = new Intl.NumberFormat("en-US");
 
 function initialSearch(): SearchParams | null {
 	const params = new URLSearchParams(location.search);
@@ -65,11 +65,7 @@ function loadSaved(): Movie[] {
 
 function Skeletons() {
 	return (
-		<div
-			className="movie-grid"
-			aria-label="Завантажуємо фільми"
-			aria-busy="true"
-		>
+		<div className="movie-grid" aria-label="Loading movies" aria-busy="true">
 			{Array.from({ length: 6 }, (_, index) => (
 				<div className="skeleton-card" key={index}>
 					<div />
@@ -82,8 +78,12 @@ function Skeletons() {
 }
 
 export function App() {
-	const [tab, setTab] = useState<Tab>("search");
 	const [params, setParams] = useState<SearchParams | null>(initialSearch);
+	const [tab, setTab] = useState<Tab>(() => {
+		if (params) return "search";
+		const view = new URLSearchParams(location.search).get("view");
+		return view === "search" || view === "saved" ? view : "chat";
+	});
 	const [draft, setDraft] = useState<SearchDraft>(() => ({
 		query: params?.query ?? "",
 		year: params?.year ? String(params.year) : "",
@@ -112,6 +112,7 @@ export function App() {
 		}
 	}, [saved]);
 	useEffect(() => {
+		if (tab !== "search" || params) return;
 		const abort = new AbortController();
 		setFeaturedLoading(true);
 		setFeaturedError("");
@@ -124,7 +125,7 @@ export function App() {
 				if (!abort.signal.aborted) setFeaturedLoading(false);
 			});
 		return () => abort.abort();
-	}, [reload]);
+	}, [tab, params, reload]);
 	useEffect(() => {
 		if (!params) {
 			setResult(null);
@@ -152,10 +153,30 @@ export function App() {
 		return () => abort.abort();
 	}, [params, reload]);
 	useEffect(() => {
-		document.title = params
-			? `${params.query} — Movie Agent`
-			: "Movie Agent — хороше кіно починається тут";
-	}, [params]);
+		document.title =
+			tab === "chat"
+				? "Movie Agent — Chat"
+				: tab === "saved"
+					? "Saved movies — Movie Agent"
+					: params
+						? `${params.query} — Movie Agent`
+						: "Movie Agent — Find your next movie";
+	}, [params, tab]);
+
+	function navigate(next: Tab) {
+		setTab(next);
+		const query = new URLSearchParams();
+		if (next === "search" && params) {
+			query.set("query", params.query);
+			if (params.year) query.set("year", String(params.year));
+			if (params.page > 1) query.set("page", String(params.page));
+		} else if (next !== "chat") query.set("view", next);
+		history.replaceState(
+			null,
+			"",
+			location.pathname + (query.size ? `?${query}` : ""),
+		);
+	}
 
 	function search(query: string, year?: number, page = 1) {
 		const value = query.trim();
@@ -174,7 +195,7 @@ export function App() {
 	function clearSearch() {
 		setParams(null);
 		setDraft({ query: "", year: "" });
-		history.replaceState(null, "", location.pathname);
+		history.replaceState(null, "", `${location.pathname}?view=search`);
 	}
 	function toggle(movie: Movie) {
 		setSaved((previous) =>
@@ -204,50 +225,47 @@ export function App() {
 	return (
 		<>
 			<a className="skip-link" href="#main">
-				Перейти до вмісту
+				Skip to content
 			</a>
 			<header className="site-header">
 				<div className="site-header__inner">
 					<button
 						className="brand"
-						aria-label="Movie Agent — на головну"
-						onClick={() => {
-							setTab("search");
-							clearSearch();
-						}}
+						aria-label="Movie Agent — Home"
+						onClick={() => navigate("chat")}
 					>
-						<span className="brand__mark">
+						{/* <span className="brand__mark">
 							<Clapperboard size={23} strokeWidth={1.8} />
-						</span>
+						</span> */}
 						<span>
 							movie<span className="brand__light">agent</span>
 							<span className="brand__dot">.</span>
 						</span>
 					</button>
-					<nav className="main-nav" aria-label="Головна навігація">
-						<button
-							className={tab === "search" ? "is-active" : ""}
-							onClick={() => setTab("search")}
-							aria-current={tab === "search" ? "page" : undefined}
-						>
-							<Search size={17} />
-							Пошук фільмів
-						</button>
+					<nav className="main-nav" aria-label="Main navigation">
 						<button
 							className={tab === "chat" ? "is-active" : ""}
-							onClick={() => setTab("chat")}
+							onClick={() => navigate("chat")}
 							aria-current={tab === "chat" ? "page" : undefined}
 						>
 							<Sparkles size={17} />
-							Кінопомічник
+							Chat
+						</button>
+						<button
+							className={tab === "search" ? "is-active" : ""}
+							onClick={() => navigate("search")}
+							aria-current={tab === "search" ? "page" : undefined}
+						>
+							<Search size={17} />
+							Search movies
 						</button>
 						<button
 							className={`saved-nav${tab === "saved" ? " is-active" : ""}`}
-							onClick={() => setTab("saved")}
+							onClick={() => navigate("saved")}
 							aria-current={tab === "saved" ? "page" : undefined}
 						>
 							<Bookmark size={17} />
-							Збережене
+							Saved
 							{saved.length > 0 && (
 								<span className="saved-count">{saved.length}</span>
 							)}
@@ -261,35 +279,35 @@ export function App() {
 					<>
 						{!params && (
 							<section className="hero" aria-labelledby="hero-heading">
-								{hero?.backdropUrl && (
+								{/* {hero?.backdropUrl && (
 									<img
 										className="hero__backdrop"
 										src={hero.backdropUrl}
 										alt=""
 									/>
-								)}
+								)} */}
 								<div className="hero__shade" />
 								<div className="hero__content">
 									<span className="hero__eyebrow">
 										<span />
-										ВАШ ОСОБИСТИЙ КІНОПРОСТІР
+										YOUR PERSONAL MOVIE SPACE
 									</span>
 									<h1 id="hero-heading">
-										Хороше кіно
+										Great movies
 										<br />
-										починається <em>тут.</em>
+										start <em>here.</em>
 									</h1>
 									<p>
-										Знаходьте знайомі назви. Відкривайте нові історії.
-										<br className="desktop-break" /> Зберігайте те, що хочеться
-										побачити.
+										Find familiar titles. Discover new stories.
+										<br className="desktop-break" /> Save the films you want to
+										see.
 									</p>
 									<button
 										className="hero__assistant"
-										onClick={() => setTab("chat")}
+										onClick={() => navigate("chat")}
 									>
 										<Sparkles size={17} />
-										Знайдемо разом із кінопомічником
+										Find it with your movie assistant
 									</button>
 								</div>
 								{hero && (
@@ -297,11 +315,11 @@ export function App() {
 										className="hero__film"
 										onClick={() => setSelected(hero)}
 									>
-										<span>ЗАРАЗ У КАДРІ</span>
+										<span>IN THE SPOTLIGHT</span>
 										<strong>{hero.title}</strong>
 										<span>
-											{hero.year} <span className="hero__separator">/</span> Про
-											фільм
+											{hero.year} <span className="hero__separator">/</span>{" "}
+											About the film
 										</span>
 									</button>
 								)}
@@ -314,11 +332,9 @@ export function App() {
 						>
 							<div className="search-section__heading">
 								<SearchHeading id="search-heading">
-									{params
-										? "Знайдіть історію для себе."
-										: "Що сьогодні дивимося?"}
+									{params ? "Find your next story." : "What's on tonight?"}
 								</SearchHeading>
-								<p>Почніть із назви. Додайте рік, якщо пам’ятаєте.</p>
+								<p>Start with a title. Add a year if you remember it.</p>
 							</div>
 							<SearchBar
 								value={draft}
@@ -333,7 +349,7 @@ export function App() {
 							/>
 							{!params && (
 								<div className="quick-searches">
-									<span>Спробуйте:</span>
+									<span>Try:</span>
 									{quickSearches.map((query) => (
 										<button key={query} onClick={() => search(query)}>
 											{query}
@@ -347,29 +363,27 @@ export function App() {
 							<div className="section-heading" ref={resultsHeading}>
 								<div>
 									<span className="eyebrow">
-										{params ? "ВАШ ПОШУК" : "ДЛЯ НАСТУПНОГО КІНОВЕЧОРА"}
+										{params ? "YOUR SEARCH" : "FOR YOUR NEXT MOVIE NIGHT"}
 									</span>
 									<h2 id="catalog-heading">
 										{params
-											? `Результати для «${params.query}»`
-											: "Варто побачити"}
+											? `Results for “${params.query}”`
+											: "Worth watching"}
 									</h2>
 								</div>
 								{params ? (
 									<div className="results-tools">
 										{result && (
-											<span>
-												Знайдено: {number.format(result.totalResults)}
-											</span>
+											<span>Found: {number.format(result.totalResults)}</span>
 										)}
 										<button className="text-button" onClick={clearSearch}>
 											<X size={15} />
-											Скинути
+											Clear search
 										</button>
 									</div>
 								) : (
 									<span className="section-heading__note">
-										Різні історії. Одне хороше кіно.
+										Different stories. Great cinema.
 									</span>
 								)}
 							</div>
@@ -380,13 +394,13 @@ export function App() {
 									) : searchError ? (
 										<div className="empty-state" role="alert">
 											<Film size={34} />
-											<h3>Щось пішло не так</h3>
+											<h3>Something went wrong</h3>
 											<p>{searchError}</p>
 											<button
 												className="button button--secondary"
 												onClick={() => setReload((value) => value + 1)}
 											>
-												Спробувати ще раз
+												Try again
 											</button>
 										</div>
 									) : (
@@ -409,17 +423,17 @@ export function App() {
 										) : (
 											<div className="empty-state">
 												<Search size={36} />
-												<h3>Цей фільм ще ховається</h3>
+												<h3>No movies found</h3>
 												<p>
-													Перевірте назву або спробуйте пошук без року.
+													Check the title or try searching without a year.
 													<br />
-													Можна також використати оригінальну назву.
+													You can also try the original title.
 												</p>
 												<button
 													className="button button--secondary"
 													onClick={clearSearch}
 												>
-													Почати новий пошук
+													Start a new search
 												</button>
 											</div>
 										))
@@ -430,13 +444,13 @@ export function App() {
 							) : featuredError ? (
 								<div className="empty-state" role="alert">
 									<Film size={34} />
-									<h3>Не вдалося завантажити добірку</h3>
+									<h3>Could not load the selection</h3>
 									<p>{featuredError}</p>
 									<button
 										className="button button--secondary"
 										onClick={() => setReload((value) => value + 1)}
 									>
-										Спробувати ще раз
+										Try again
 									</button>
 								</div>
 							) : featured.length ? (
@@ -444,8 +458,8 @@ export function App() {
 							) : (
 								<div className="empty-state">
 									<Film size={34} />
-									<h3>Почнімо з вашого вибору</h3>
-									<p>Введіть назву фільму в пошуку вище.</p>
+									<h3>Let's start with your pick</h3>
+									<p>Enter a movie title in the search above.</p>
 								</div>
 							)}
 						</section>
@@ -457,7 +471,7 @@ export function App() {
 						savedIds={savedIds}
 						onToggle={toggle}
 						onOpen={setSelected}
-						onSearch={() => setTab("search")}
+						onSearch={() => navigate("search")}
 					/>
 				</div>
 
@@ -465,16 +479,16 @@ export function App() {
 					<section className="saved-page" aria-labelledby="saved-heading">
 						<div className="section-heading">
 							<div>
-								<span className="eyebrow">ВАША КОЛЕКЦІЯ</span>
-								<h1 id="saved-heading">Збережено на кіновечір</h1>
-								<p>Ті самі фільми, до яких ви ще повернетеся.</p>
+								<span className="eyebrow">YOUR COLLECTION</span>
+								<h1 id="saved-heading">Saved for movie night</h1>
+								<p>The films you want to come back to.</p>
 							</div>
-							<span className="collection-count">{saved.length} у списку</span>
+							<span className="collection-count">{saved.length} saved</span>
 						</div>
 						{!persistent && (
 							<p className="storage-notice">
-								Браузер не дозволяє зберегти список. Він буде доступний лише до
-								перезавантаження сторінки.
+								Your browser cannot save this list. It will be available until
+								you reload the page.
 							</p>
 						)}
 						{saved.length ? (
@@ -484,18 +498,18 @@ export function App() {
 								<span className="empty-state__icon">
 									<Bookmark size={33} strokeWidth={1.4} />
 								</span>
-								<h2>Плани на вечір починаються тут</h2>
+								<h2>Your next movie night starts here</h2>
 								<p>
-									Натисніть закладку на картці фільму,
+									Bookmark a movie
 									<br />
-									щоб залишити його для наступного перегляду.
+									to keep it for another night.
 								</p>
 								<button
 									className="button button--primary"
-									onClick={() => setTab("search")}
+									onClick={() => navigate("search")}
 								>
 									<Search size={17} />
-									Знайти фільм
+									Find a movie
 								</button>
 							</div>
 						)}
@@ -504,13 +518,9 @@ export function App() {
 			</main>
 
 			<footer className="site-footer container">
-				<div>
-					<span className="footer-brand">movieagent.</span>
-					<span>Для тих, хто любить хороші історії.</span>
-				</div>
 				<div className="tmdb-credit">
 					<p>
-						Дані та постери:{" "}
+						Data and posters:{" "}
 						<a
 							href="https://www.themoviedb.org"
 							target="_blank"

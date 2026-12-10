@@ -25,10 +25,10 @@ export function SearchBar({ value, onChange, onSubmit, busy }: Props) {
 			<div className="search-bar__query">
 				<Search size={22} aria-hidden="true" />
 				<input
-					aria-label="Назва фільму"
+					aria-label="Movie title"
 					type="search"
 					autoComplete="off"
-					placeholder="Який фільм шукаєте?"
+					placeholder="What movie are you looking for?"
 					maxLength={200}
 					required
 					value={value.query}
@@ -40,7 +40,7 @@ export function SearchBar({ value, onChange, onSubmit, busy }: Props) {
 					<button
 						type="button"
 						className="clear-input"
-						aria-label="Очистити назву"
+						aria-label="Clear title"
 						onClick={() => onChange({ ...value, query: "" })}
 					>
 						<X size={17} />
@@ -48,11 +48,11 @@ export function SearchBar({ value, onChange, onSubmit, busy }: Props) {
 				)}
 			</div>
 			<label className="search-bar__year">
-				<span>Рік</span>
+				<span>Year</span>
 				<input
-					aria-label="Рік випуску"
+					aria-label="Release year"
 					type="number"
-					placeholder="Будь-який"
+					placeholder="Any year"
 					min={1800}
 					max={9999}
 					value={value.year}
@@ -64,7 +64,7 @@ export function SearchBar({ value, onChange, onSubmit, busy }: Props) {
 				type="submit"
 				disabled={!value.query.trim() || busy}
 			>
-				{busy ? "Шукаємо…" : "Знайти фільм"}
+				{busy ? "Searching…" : "Find a movie"}
 			</button>
 		</form>
 	);

@@ -6,13 +6,13 @@ export async function executeTool(
   args: Record<string, unknown>,
 ): Promise<string> {
   if (name !== "searchMovies") {
-    return JSON.stringify({ ok: false, error: { code: "UNKNOWN_TOOL", message: "Невідомий інструмент." } });
+    return JSON.stringify({ ok: false, error: { code: "UNKNOWN_TOOL", message: "Unknown tool." } });
   }
   const parsed = searchMoviesInputSchema.safeParse(args);
   if (!parsed.success) {
     return JSON.stringify({
       ok: false,
-      error: { code: "INVALID_INPUT", message: "Некоректні параметри пошуку.", details: parsed.error.issues },
+      error: { code: "INVALID_INPUT", message: "Invalid search parameters.", details: parsed.error.issues },
     });
   }
   // The runner executes tools manually; no execute function is registered
