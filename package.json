@@ -12,9 +12,14 @@
     "dev": "node --watch --import tsx src/index.ts",
     "start": "node --import tsx src/index.ts",
     "search": "node --import tsx src/search.ts",
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "build": "npm run build:cli && npm run build:web",
+    "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "web": "node --import tsx src/server/index.ts",
+    "dev:web": "node --watch --watch-path=src --import tsx src/server/index.ts",
+    "web:prod": "node dist/server/index.js --production",
+    "build:cli": "tsc -p tsconfig.build.json",
+    "build:web": "vite build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.7",
@@ -38,8 +43,8 @@
     "zod": "^4.1.13"
   },
   "private": true,
-  "description": "Термінальний кінопомічник з пошуком TMDB",
+  "description": "Кінопомічник із вебінтерфейсом, термінальним UI та пошуком TMDB",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.12.0"
   }
 }

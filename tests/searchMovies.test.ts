@@ -24,6 +24,8 @@ const movie = {
   release_date: "2010-07-15",
   vote_average: 8.4,
   vote_count: 100,
+  poster_path: "/poster.jpg",
+  backdrop_path: "/backdrop.jpg",
 };
 const payload = { page: 1, total_pages: 2, total_results: 21, results: [movie] };
 const search = async (args: Record<string, unknown> = { query: "Inception" }) =>
@@ -35,6 +37,7 @@ test("search sends an encoded title, year and page; returns normalized JSON", as
     assert.equal(url.origin + url.pathname, "https://api.themoviedb.org/3/search/movie");
     assert.equal(url.searchParams.get("query"), "Початок & Inception");
     assert.equal(url.searchParams.get("year"), "2010");
+    assert.equal(url.searchParams.get("primary_release_year"), "2010");
     assert.equal(url.searchParams.get("page"), "2");
     assert.equal(url.searchParams.get("language"), "uk-UA");
     assert.equal(url.searchParams.get("include_adult"), "false");
@@ -53,6 +56,8 @@ test("search sends an encoded title, year and page; returns normalized JSON", as
   assert.equal(result.movies[0].url, "https://www.themoviedb.org/movie/27205");
   assert.equal(result.movies[0].originalTitle, "Inception");
   assert.equal(result.movies[0].voteCount, 100);
+  assert.equal(result.movies[0].posterUrl, "https://image.tmdb.org/t/p/w500/poster.jpg");
+  assert.equal(result.movies[0].backdropUrl, "https://image.tmdb.org/t/p/w1280/backdrop.jpg");
   assert.ok(!JSON.stringify(result).includes("test-secret-key"));
 });
 

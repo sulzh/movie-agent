@@ -47,7 +47,10 @@ export async function searchTMDB(params: SearchMoviesParams): Promise<MovieSearc
   url.searchParams.set("page", String(params.page));
   url.searchParams.set("language", params.language);
   url.searchParams.set("include_adult", "false");
-  if (params.year !== undefined) url.searchParams.set("year", String(params.year));
+  if (params.year !== undefined) {
+    url.searchParams.set("year", String(params.year));
+    url.searchParams.set("primary_release_year", String(params.year));
+  }
   // Bearer tokens take precedence; v3 API keys from my-movies also work.
   if (!token && apiKey) url.searchParams.set("api_key", apiKey);
 
